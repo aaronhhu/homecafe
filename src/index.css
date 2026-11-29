@@ -77,10 +77,6 @@ input {
   overflow: hidden;
 }
 
-.drink--open {
-  border-color: var(--accent);
-}
-
 .drink__header,
 .drink--soldout {
   width: 100%;
@@ -110,8 +106,69 @@ input {
   white-space: nowrap;
 }
 
-.drink__body {
-  padding: 0 16px 16px;
+/* Customize modal: a bottom sheet on phones, a centered card on wider screens. */
+.sheet {
+  width: 100%;
+  max-width: 480px;
+  max-height: 85dvh;
+  margin: auto auto 0; /* pin to the bottom */
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--card);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: rgb(0 0 0 / 0.45);
+}
+
+@media (min-width: 560px) {
+  .sheet {
+    margin: auto;
+    border-radius: var(--radius);
+  }
+}
+
+/* Stop the menu scrolling behind an open modal. */
+html:has(.sheet[open]) {
+  overflow: hidden;
+}
+
+.sheet__inner {
+  padding: 16px;
+}
+
+.sheet__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sheet__header h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sheet__close {
+  width: 44px;
+  height: 44px;
+  margin: -8px -8px -8px 0;
+  border: 0;
+  background: none;
+  font-size: 28px;
+  line-height: 1;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.sheet .drink__actions {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0 4px;
+  background: var(--card);
 }
 
 .group {

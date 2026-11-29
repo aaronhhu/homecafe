@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { groupsFor, type OptionGroup, type Product } from '../lib/menu'
 import { formatCents, lineKey, MAX_QUANTITY, type CartLine } from '../lib/cart'
 
@@ -29,6 +29,17 @@ export function DrinkCard({ product, onAdd }: Props) {
     defaultSelection(groups),
   )
   const [quantity, setQuantity] = useState(1)
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  // React state is the source of truth; this keeps the native <dialog> in
+  // sync with it. showModal() (not show()) is what gives us the backdrop,
+  // the focus trap, and Esc-to-close for free.
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
 
   const toggle = (group: OptionGroup, optionId: number) => {
     setSelection((prev) => {
@@ -84,12 +95,12 @@ export function DrinkCard({ product, onAdd }: Props) {
   }
 
   return (
-    <li className={open ? 'drink drink--open' : 'drink'}>
+    <li className="drink">
       <button
         type="button"
         className="drink__header"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
       >
         <span className="drink__name">{product.name}</span>
         <span className="drink__price">
@@ -97,8 +108,31 @@ export function DrinkCard({ product, onAdd }: Props) {
         </span>
       </button>
 
-      {open && (
-        <div className="drink__body">
+      <dialog
+        ref={dialogRef}
+        className="sheet"
+        aria-labelledby={`p${product.id}-title`}
+        // Fires on Esc and on dialog.close(); keeps state in sync either way.
+        onClose={() => setOpen(false)}
+        // The dialog element itself only receives the click when you hit the
+        // backdrop, because .sheet__inner covers the whole visible box.
+        onClick={(e) => {
+          if (e.target === e.currentTarget) setOpen(false)
+        }}
+      >
+        <div className="sheet__inner">
+          <div className="sheet__header">
+            <h2 id={`p${product.id}-title`}>{product.name}</h2>
+            <button
+              type="button"
+              className="sheet__close"
+              onClick={() => setOpen(false)}
+              aria-label="Close"
+            >
+              ×
+            </button>
+          </div>
+
           {groups.map((g) => (
             <fieldset key={g.id} className="group">
               <legend>
@@ -161,7 +195,7 @@ export function DrinkCard({ product, onAdd }: Props) {
             </button>
           </div>
         </div>
-      )}
+      </dialog>
     </li>
   )
 }
