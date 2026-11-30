@@ -22,6 +22,9 @@ const noteLabel = (l: CartLine) => {
       ? `${l.product_name} (${l.option_names.join(', ')})`
       : l.product_name
   }
+  if (l.product_name === 'Tofu tea' && l.option_names.length > 0) {
+    return `${l.product_name} (${l.option_names.join(', ').toLowerCase()})`
+  }
   if (l.option_names.includes('Soy milk')) return `${l.product_name} (soy milk)`
   return l.product_name
 }
