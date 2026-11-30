@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
-import { cartTotal, formatCents, MAX_QUANTITY, type CartLine } from '../lib/cart'
+import { cartTotal, formatCents, type CartLine } from '../lib/cart'
 
 export type PlacedOrder = {
   id: string
@@ -11,12 +11,10 @@ export type PlacedOrder = {
 
 type Props = {
   lines: CartLine[]
-  // Lives in App so it can be refilled when the customer changes an order.
   name: string
   onNameChange: (name: string) => void
-  // The unpaid order this cart will replace, if the customer came back to change it.
   replacing: PlacedOrder | null
-  onChangeQuantity: (key: string, quantity: number) => void
+  onRemove: () => void
   onPlaced: (order: PlacedOrder) => void
 }
 
@@ -25,7 +23,7 @@ export function Cart({
   name,
   onNameChange,
   replacing,
-  onChangeQuantity,
+  onRemove,
   onPlaced,
 }: Props) {
   const [submitting, setSubmitting] = useState(false)
@@ -38,8 +36,6 @@ export function Cart({
     setSubmitting(true)
     setError(null)
 
-    // Send only ids and quantities. Prices come from the database,
-    // so a tampered request can't change what the customer pays.
     const { data, error } = await supabase.rpc('create_order', {
       p_customer_name: name,
       p_items: lines.map((l) => ({
@@ -51,8 +47,6 @@ export function Cart({
 
     setSubmitting(false)
     if (error) {
-      // create_order's `raise exception` text arrives here, e.g.
-      // "Option 5 is not available for this drink".
       setError(error.message)
       return
     }
@@ -62,6 +56,7 @@ export function Cart({
   return (
     <form className="cart" onSubmit={placeOrder}>
       <h2>Your order</h2>
+      <p className="muted">One drink per order. Adding another swaps it out.</p>
       <ul className="cart__lines">
         {lines.map((l) => (
           <li key={l.key} className="cart__line">
@@ -71,26 +66,16 @@ export function Cart({
                 <div className="cart__options">{l.option_names.join(', ')}</div>
               )}
             </div>
-            <div className="stepper stepper--small">
-              <button
-                type="button"
-                onClick={() => onChangeQuantity(l.key, l.quantity - 1)}
-                aria-label={`Remove one ${l.product_name}`}
-              >
-                −
-              </button>
-              <span>{l.quantity}</span>
-              <button
-                type="button"
-                disabled={l.quantity >= MAX_QUANTITY}
-                onClick={() => onChangeQuantity(l.key, l.quantity + 1)}
-                aria-label={`Add one ${l.product_name}`}
-              >
-                +
-              </button>
-            </div>
+            <button
+              type="button"
+              className="link"
+              onClick={onRemove}
+              aria-label={`Remove ${l.product_name}`}
+            >
+              Remove
+            </button>
             <div className="cart__price">
-              {formatCents(l.unit_price_cents * l.quantity)}
+              {formatCents(l.unit_price_cents)}
             </div>
           </li>
         ))}

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { menuQuery, type Product } from './lib/menu'
-import { MAX_QUANTITY, type CartLine } from './lib/cart'
+import { type CartLine } from './lib/cart'
 import { DrinkCard } from './components/DrinkCard'
 import { Cart, type PlacedOrder } from './components/Cart'
 import { OrderPage } from './components/OrderPage'
+import { HostPage } from './components/HostPage'
 import { cancelOrder, toCartLines, type Order } from './lib/order'
 
 function App() {
@@ -12,9 +13,6 @@ function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [cart, setCart] = useState<CartLine[]>([])
   const [name, setName] = useState('')
-  // The latest unpaid order from this tab. If the customer comes back to the
-  // menu (via "Change this order" or the back gesture) and orders again, the
-  // new order replaces this one instead of leaving a duplicate behind.
   const [pendingOrder, setPendingOrder] = useState<PlacedOrder | null>(null)
   const navigate = useNavigate()
 
@@ -25,40 +23,20 @@ function App() {
     })
   }, [])
 
-  const addLine = (line: CartLine) =>
-    setCart((prev) => {
-      const existing = prev.find((l) => l.key === line.key)
-      if (!existing) return [...prev, line]
-      return prev.map((l) =>
-        l.key === line.key
-          ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + line.quantity) }
-          : l,
-      )
-    })
+  const addLine = (line: CartLine) => setCart([{ ...line, quantity: 1 }])
 
-  // Quantity 0 removes the line.
-  const changeQuantity = (key: string, quantity: number) =>
-    setCart((prev) =>
-      quantity <= 0
-        ? prev.filter((l) => l.key !== key)
-        : prev.map((l) => (l.key === key ? { ...l, quantity } : l)),
-    )
+  const removeLine = () => setCart([])
 
-  // The cart is kept (not cleared) so the back gesture returns to it.
   const placed = (order: PlacedOrder) => {
     if (pendingOrder) {
-      // Cancel only after the new order succeeded, so a failed order never
-      // leaves the customer with nothing. If the cancel fails (say the host
-      // already marked the old one paid), the old order is left as it is.
       cancelOrder(pendingOrder.id).catch(() => {})
     }
     setPendingOrder(order)
     navigate(`/order/${order.id}`)
   }
 
-  // Refill the cart from the saved order, so this works after a refresh too.
   const editOrder = (order: Order) => {
-    setCart(toCartLines(order))
+    setCart(toCartLines(order).slice(0, 1).map((l) => ({ ...l, quantity: 1 })))
     setName(order.customer_name)
     setPendingOrder({
       id: order.id,
@@ -97,7 +75,7 @@ function App() {
         name={name}
         onNameChange={setName}
         replacing={pendingOrder}
-        onChangeQuantity={changeQuantity}
+        onRemove={removeLine}
         onPlaced={placed}
       />
     </>
@@ -111,6 +89,7 @@ function App() {
           path="/order/:id"
           element={<OrderPage onEdit={editOrder} onNewOrder={newOrder} />}
         />
+        <Route path="/host" element={<HostPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>

@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { groupsFor, type OptionGroup, type Product } from '../lib/menu'
-import { formatCents, lineKey, MAX_QUANTITY, type CartLine } from '../lib/cart'
+import { formatCents, lineKey, type CartLine } from '../lib/cart'
 
 type Props = {
   product: Product
   onAdd: (line: CartLine) => void
 }
 
-type Selection = Record<number, number[]> // group id -> chosen option ids
+type Selection = Record<number, number[]>
 
-// Required groups (min_select >= 1) start with the first available options
-// picked, so "Tofu tea" is one tap away instead of erroring on "Choose a milk".
 const defaultSelection = (groups: OptionGroup[]): Selection =>
   Object.fromEntries(
     groups.map((g) => [
@@ -28,12 +26,8 @@ export function DrinkCard({ product, onAdd }: Props) {
   const [selection, setSelection] = useState<Selection>(() =>
     defaultSelection(groups),
   )
-  const [quantity, setQuantity] = useState(1)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // React state is the source of truth; this keeps the native <dialog> in
-  // sync with it. showModal() (not show()) is what gives us the backdrop,
-  // the focus trap, and Esc-to-close for free.
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
@@ -41,20 +35,56 @@ export function DrinkCard({ product, onAdd }: Props) {
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null)
+
+  const onDragStart = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { y: e.clientY, t: e.timeStamp, dy: 0 }
+    dialogRef.current?.classList.add('sheet--dragging')
+  }
+
+  const onDragMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    const dialog = dialogRef.current
+    if (!d || !dialog) return
+    d.dy = Math.max(0, e.clientY - d.y)
+    dialog.style.transform = `translateY(${d.dy}px)`
+  }
+
+  const onDragEnd = (e: React.PointerEvent) => {
+    const d = drag.current
+    const dialog = dialogRef.current
+    drag.current = null
+    if (!d || !dialog) return
+    dialog.classList.remove('sheet--dragging')
+    dialog.style.transform = ''
+    const velocity = d.dy / Math.max(1, e.timeStamp - d.t)
+    if (d.dy > dialog.offsetHeight * 0.3 || (d.dy > 20 && velocity > 0.5)) {
+      dialog.close()
+    }
+  }
+
+  const dragHandlers = {
+    onPointerDown: onDragStart,
+    onPointerMove: onDragMove,
+    onPointerUp: onDragEnd,
+    onPointerCancel: onDragEnd,
+  }
+
   const toggle = (group: OptionGroup, optionId: number) => {
     setSelection((prev) => {
       const current = prev[group.id] ?? []
       const picked = current.includes(optionId)
       let next: number[]
       if (group.max_select === 1) {
-        // Radio behaviour; optional groups can be un-picked by tapping again.
         next = picked && group.min_select === 0 ? [] : [optionId]
       } else if (picked) {
         next = current.filter((id) => id !== optionId)
       } else if (current.length < group.max_select) {
         next = [...current, optionId]
       } else {
-        next = current // at the cap; ignore
+        next = current
       }
       return { ...prev, [group.id]: next }
     })
@@ -78,11 +108,10 @@ export function DrinkCard({ product, onAdd }: Props) {
       option_ids: optionIds,
       option_names: chosen.map((o) => o.name),
       unit_price_cents: unitPrice,
-      quantity,
+      quantity: 1,
     })
     setOpen(false)
     setSelection(defaultSelection(groups))
-    setQuantity(1)
   }
 
   if (!product.available) {
@@ -112,16 +141,14 @@ export function DrinkCard({ product, onAdd }: Props) {
         ref={dialogRef}
         className="sheet"
         aria-labelledby={`p${product.id}-title`}
-        // Fires on Esc and on dialog.close(); keeps state in sync either way.
         onClose={() => setOpen(false)}
-        // The dialog element itself only receives the click when you hit the
-        // backdrop, because .sheet__inner covers the whole visible box.
         onClick={(e) => {
           if (e.target === e.currentTarget) setOpen(false)
         }}
       >
+        <div className="sheet__grab" aria-hidden="true" {...dragHandlers} />
         <div className="sheet__inner">
-          <div className="sheet__header">
+          <div className="sheet__header" {...dragHandlers}>
             <h2 id={`p${product.id}-title`}>{product.name}</h2>
             <button
               type="button"
@@ -149,8 +176,6 @@ export function DrinkCard({ product, onAdd }: Props) {
                     name={`p${product.id}-g${g.id}`}
                     checked={selection[g.id]?.includes(o.id) ?? false}
                     disabled={!o.available}
-                    // onClick, not onChange: a checked radio never fires
-                    // onChange, so tapping it again couldn't un-pick it.
                     onClick={() => toggle(g, o.id)}
                     readOnly
                   />
@@ -166,23 +191,6 @@ export function DrinkCard({ product, onAdd }: Props) {
           ))}
 
           <div className="drink__actions">
-            <div className="stepper">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Fewer"
-              >
-                −
-              </button>
-              <span>{quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-                aria-label="More"
-              >
-                +
-              </button>
-            </div>
             <button
               type="button"
               className="primary"
@@ -191,7 +199,7 @@ export function DrinkCard({ product, onAdd }: Props) {
             >
               {missing
                 ? `Choose a ${missing.name}`
-                : `Add · ${formatCents(unitPrice * quantity)}`}
+                : `Add · ${formatCents(unitPrice)}`}
             </button>
           </div>
         </div>

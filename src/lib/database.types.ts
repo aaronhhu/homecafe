@@ -178,6 +178,15 @@ isOneToOne: false
             "get_order":
 { Args: { "p_order_id": string }; Returns: Json
                            }
+            "is_host":
+{ Args: never; Returns: boolean
+                           }
+            "list_active_orders":
+{ Args: never; Returns: Json
+                           }
+            "set_order_status":
+{ Args: { "p_from": string,"p_order_id": string,"p_to": string }; Returns: undefined
+                           }
           }
           Enums: {
             [_ in never]: never
