@@ -35,6 +35,43 @@ export function DrinkCard({ product, onAdd }: Props) {
     if (!open && dialog.open) dialog.close()
   }, [open])
 
+  const drag = useRef<{ y: number; t: number; dy: number } | null>(null)
+
+  const onDragStart = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest('button')) return
+    e.currentTarget.setPointerCapture(e.pointerId)
+    drag.current = { y: e.clientY, t: e.timeStamp, dy: 0 }
+    dialogRef.current?.classList.add('sheet--dragging')
+  }
+
+  const onDragMove = (e: React.PointerEvent) => {
+    const d = drag.current
+    const dialog = dialogRef.current
+    if (!d || !dialog) return
+    d.dy = Math.max(0, e.clientY - d.y)
+    dialog.style.transform = `translateY(${d.dy}px)`
+  }
+
+  const onDragEnd = (e: React.PointerEvent) => {
+    const d = drag.current
+    const dialog = dialogRef.current
+    drag.current = null
+    if (!d || !dialog) return
+    dialog.classList.remove('sheet--dragging')
+    dialog.style.transform = ''
+    const velocity = d.dy / Math.max(1, e.timeStamp - d.t)
+    if (d.dy > dialog.offsetHeight * 0.3 || (d.dy > 20 && velocity > 0.5)) {
+      dialog.close()
+    }
+  }
+
+  const dragHandlers = {
+    onPointerDown: onDragStart,
+    onPointerMove: onDragMove,
+    onPointerUp: onDragEnd,
+    onPointerCancel: onDragEnd,
+  }
+
   const toggle = (group: OptionGroup, optionId: number) => {
     setSelection((prev) => {
       const current = prev[group.id] ?? []
@@ -109,8 +146,9 @@ export function DrinkCard({ product, onAdd }: Props) {
           if (e.target === e.currentTarget) setOpen(false)
         }}
       >
+        <div className="sheet__grab" aria-hidden="true" {...dragHandlers} />
         <div className="sheet__inner">
-          <div className="sheet__header">
+          <div className="sheet__header" {...dragHandlers}>
             <h2 id={`p${product.id}-title`}>{product.name}</h2>
             <button
               type="button"
