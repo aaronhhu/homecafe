@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
-import { cartTotal, formatCents, MAX_QUANTITY, type CartLine } from '../lib/cart'
+import { cartTotal, formatCents, type CartLine } from '../lib/cart'
 
 export type PlacedOrder = {
   id: string
@@ -14,7 +14,7 @@ type Props = {
   name: string
   onNameChange: (name: string) => void
   replacing: PlacedOrder | null
-  onChangeQuantity: (key: string, quantity: number) => void
+  onRemove: () => void
   onPlaced: (order: PlacedOrder) => void
 }
 
@@ -23,7 +23,7 @@ export function Cart({
   name,
   onNameChange,
   replacing,
-  onChangeQuantity,
+  onRemove,
   onPlaced,
 }: Props) {
   const [submitting, setSubmitting] = useState(false)
@@ -56,6 +56,7 @@ export function Cart({
   return (
     <form className="cart" onSubmit={placeOrder}>
       <h2>Your order</h2>
+      <p className="muted">One drink per order. Adding another swaps it out.</p>
       <ul className="cart__lines">
         {lines.map((l) => (
           <li key={l.key} className="cart__line">
@@ -65,26 +66,16 @@ export function Cart({
                 <div className="cart__options">{l.option_names.join(', ')}</div>
               )}
             </div>
-            <div className="stepper stepper--small">
-              <button
-                type="button"
-                onClick={() => onChangeQuantity(l.key, l.quantity - 1)}
-                aria-label={`Remove one ${l.product_name}`}
-              >
-                −
-              </button>
-              <span>{l.quantity}</span>
-              <button
-                type="button"
-                disabled={l.quantity >= MAX_QUANTITY}
-                onClick={() => onChangeQuantity(l.key, l.quantity + 1)}
-                aria-label={`Add one ${l.product_name}`}
-              >
-                +
-              </button>
-            </div>
+            <button
+              type="button"
+              className="link"
+              onClick={onRemove}
+              aria-label={`Remove ${l.product_name}`}
+            >
+              Remove
+            </button>
             <div className="cart__price">
-              {formatCents(l.unit_price_cents * l.quantity)}
+              {formatCents(l.unit_price_cents)}
             </div>
           </li>
         ))}

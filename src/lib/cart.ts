@@ -8,8 +8,6 @@ export type CartLine = {
   quantity: number
 }
 
-export const MAX_QUANTITY = 20
-
 export const lineKey = (productId: number, optionIds: number[]) =>
   `${productId}:${[...optionIds].sort((a, b) => a - b).join(',')}`
 

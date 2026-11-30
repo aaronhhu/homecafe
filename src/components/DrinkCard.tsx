@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { groupsFor, type OptionGroup, type Product } from '../lib/menu'
-import { formatCents, lineKey, MAX_QUANTITY, type CartLine } from '../lib/cart'
+import { formatCents, lineKey, type CartLine } from '../lib/cart'
 
 type Props = {
   product: Product
@@ -26,7 +26,6 @@ export function DrinkCard({ product, onAdd }: Props) {
   const [selection, setSelection] = useState<Selection>(() =>
     defaultSelection(groups),
   )
-  const [quantity, setQuantity] = useState(1)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
   useEffect(() => {
@@ -72,11 +71,10 @@ export function DrinkCard({ product, onAdd }: Props) {
       option_ids: optionIds,
       option_names: chosen.map((o) => o.name),
       unit_price_cents: unitPrice,
-      quantity,
+      quantity: 1,
     })
     setOpen(false)
     setSelection(defaultSelection(groups))
-    setQuantity(1)
   }
 
   if (!product.available) {
@@ -155,23 +153,6 @@ export function DrinkCard({ product, onAdd }: Props) {
           ))}
 
           <div className="drink__actions">
-            <div className="stepper">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                aria-label="Fewer"
-              >
-                −
-              </button>
-              <span>{quantity}</span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(MAX_QUANTITY, q + 1))}
-                aria-label="More"
-              >
-                +
-              </button>
-            </div>
             <button
               type="button"
               className="primary"
@@ -180,7 +161,7 @@ export function DrinkCard({ product, onAdd }: Props) {
             >
               {missing
                 ? `Choose a ${missing.name}`
-                : `Add · ${formatCents(unitPrice * quantity)}`}
+                : `Add · ${formatCents(unitPrice)}`}
             </button>
           </div>
         </div>

@@ -251,37 +251,6 @@ html:has(.sheet[open]) {
   padding: 12px;
 }
 
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-}
-
-.stepper button {
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.stepper button:disabled {
-  opacity: 0.3;
-}
-
-.stepper span {
-  min-width: 20px;
-  text-align: center;
-  font-weight: 600;
-}
-
-.stepper--small button {
-  width: 36px;
-  height: 36px;
-}
-
 .cart {
   margin-top: 24px;
   padding: 16px;

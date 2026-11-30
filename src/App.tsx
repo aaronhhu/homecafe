@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { menuQuery, type Product } from './lib/menu'
-import { MAX_QUANTITY, type CartLine } from './lib/cart'
+import { type CartLine } from './lib/cart'
 import { DrinkCard } from './components/DrinkCard'
 import { Cart, type PlacedOrder } from './components/Cart'
 import { OrderPage } from './components/OrderPage'
@@ -23,23 +23,9 @@ function App() {
     })
   }, [])
 
-  const addLine = (line: CartLine) =>
-    setCart((prev) => {
-      const existing = prev.find((l) => l.key === line.key)
-      if (!existing) return [...prev, line]
-      return prev.map((l) =>
-        l.key === line.key
-          ? { ...l, quantity: Math.min(MAX_QUANTITY, l.quantity + line.quantity) }
-          : l,
-      )
-    })
+  const addLine = (line: CartLine) => setCart([{ ...line, quantity: 1 }])
 
-  const changeQuantity = (key: string, quantity: number) =>
-    setCart((prev) =>
-      quantity <= 0
-        ? prev.filter((l) => l.key !== key)
-        : prev.map((l) => (l.key === key ? { ...l, quantity } : l)),
-    )
+  const removeLine = () => setCart([])
 
   const placed = (order: PlacedOrder) => {
     if (pendingOrder) {
@@ -50,7 +36,7 @@ function App() {
   }
 
   const editOrder = (order: Order) => {
-    setCart(toCartLines(order))
+    setCart(toCartLines(order).slice(0, 1).map((l) => ({ ...l, quantity: 1 })))
     setName(order.customer_name)
     setPendingOrder({
       id: order.id,
@@ -89,7 +75,7 @@ function App() {
         name={name}
         onNameChange={setName}
         replacing={pendingOrder}
-        onChangeQuantity={changeQuantity}
+        onRemove={removeLine}
         onPlaced={placed}
       />
     </>
