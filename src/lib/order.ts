@@ -13,12 +13,10 @@ export type OrderItem = {
   product_id: number
   product_name: string
   quantity: number
-  // Includes the price of the options (create_order adds them in).
   unit_price_cents: number
   options: { id: number; name: string }[]
 }
 
-// Shape returned by the get_order function.
 export type Order = {
   id: string
   order_number: number
@@ -28,8 +26,6 @@ export type Order = {
   items: OrderItem[]
 }
 
-// null means "no such order". A malformed id in the URL makes Postgres reject
-// the uuid (error code 22P02); that's also just "no such order", not a crash.
 export const fetchOrder = async (id: string): Promise<Order | null> => {
   const { data, error } = await supabase.rpc('get_order', { p_order_id: id })
   if (error) {
@@ -44,9 +40,6 @@ export const cancelOrder = async (id: string) => {
   if (error) throw new Error(error.message)
 }
 
-// Turn a saved order back into cart lines. Used to build the Venmo note after
-// a refresh (when the in-memory cart is gone) and to refill the cart when the
-// customer goes back to change their order.
 export const toCartLines = (order: Order): CartLine[] =>
   order.items.map((item) => {
     const optionIds = item.options.map((o) => o.id)

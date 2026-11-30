@@ -4,7 +4,7 @@
   --text: #3b2f2a;
   --muted: #8a7a70;
   --border: #e8ded3;
-  --accent: #5a7d4f; /* matcha */
+  --accent: #5a7d4f;
   --accent-text: #ffffff;
   --error: #b3261e;
   --radius: 14px;
@@ -42,7 +42,6 @@ input {
   color: inherit;
 }
 
-/* Phone-first: one narrow column, centered on bigger screens. */
 .page {
   max-width: 480px;
   margin: 0 auto;
@@ -61,7 +60,6 @@ input {
   color: var(--muted);
 }
 
-/* Menu */
 .menu {
   list-style: none;
   margin: 0;
@@ -85,7 +83,7 @@ input {
   align-items: center;
   gap: 12px;
   padding: 16px;
-  min-height: 56px; /* comfortable tap target */
+  min-height: 56px;
   background: none;
   border: 0;
   text-align: left;
@@ -106,12 +104,11 @@ input {
   white-space: nowrap;
 }
 
-/* Customize modal: a bottom sheet on phones, a centered card on wider screens. */
 .sheet {
   width: 100%;
   max-width: 480px;
   max-height: 85dvh;
-  margin: auto auto 0; /* pin to the bottom */
+  margin: auto auto 0;
   padding: 0;
   border: 0;
   border-radius: var(--radius) var(--radius) 0 0;
@@ -130,7 +127,6 @@ input {
   }
 }
 
-/* Stop the menu scrolling behind an open modal. */
 html:has(.sheet[open]) {
   overflow: hidden;
 }
@@ -224,7 +220,6 @@ html:has(.sheet[open]) {
   flex: 1;
 }
 
-/* Buttons */
 .primary {
   display: inline-block;
   padding: 14px 18px;
@@ -287,7 +282,6 @@ html:has(.sheet[open]) {
   height: 36px;
 }
 
-/* Cart */
 .cart {
   margin-top: 24px;
   padding: 16px;
@@ -351,7 +345,7 @@ html:has(.sheet[open]) {
   border: 1px solid var(--border);
   border-radius: 10px;
   background: var(--bg);
-  font-size: 16px; /* 16px+ stops iOS zooming in on focus */
+  font-size: 16px;
 }
 
 .error {
@@ -359,7 +353,6 @@ html:has(.sheet[open]) {
   margin: 0 0 12px;
 }
 
-/* Confirmation */
 .confirmation {
   text-align: center;
   padding-top: 48px;
@@ -400,7 +393,6 @@ html:has(.sheet[open]) {
   margin-top: 8px;
 }
 
-/* Shown on the menu while the cart holds an order the customer went back to change. */
 .notice {
   margin: 0 0 16px;
   padding: 12px 14px;
@@ -413,4 +405,65 @@ html:has(.sheet[open]) {
 .notice .link {
   padding: 0;
   font-size: inherit;
+}
+
+.host__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.host__order {
+  padding: 14px 16px;
+  border-left-width: 6px;
+}
+
+.host__order--awaiting_payment {
+  border-left-color: var(--muted);
+}
+
+.host__order--paid,
+.host__order--preparing {
+  border-left-color: var(--accent);
+}
+
+.host__order--ready {
+  border-left-color: var(--text);
+}
+
+.host__top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.host__number {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.host__name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.host__status {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.host__items {
+  list-style: none;
+  margin: 8px 0 4px;
+  padding: 0;
+  display: grid;
+  gap: 4px;
 }

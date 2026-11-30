@@ -11,10 +11,8 @@ export type PlacedOrder = {
 
 type Props = {
   lines: CartLine[]
-  // Lives in App so it can be refilled when the customer changes an order.
   name: string
   onNameChange: (name: string) => void
-  // The unpaid order this cart will replace, if the customer came back to change it.
   replacing: PlacedOrder | null
   onChangeQuantity: (key: string, quantity: number) => void
   onPlaced: (order: PlacedOrder) => void
@@ -38,8 +36,6 @@ export function Cart({
     setSubmitting(true)
     setError(null)
 
-    // Send only ids and quantities. Prices come from the database,
-    // so a tampered request can't change what the customer pays.
     const { data, error } = await supabase.rpc('create_order', {
       p_customer_name: name,
       p_items: lines.map((l) => ({
@@ -51,8 +47,6 @@ export function Cart({
 
     setSubmitting(false)
     if (error) {
-      // create_order's `raise exception` text arrives here, e.g.
-      // "Option 5 is not available for this drink".
       setError(error.message)
       return
     }

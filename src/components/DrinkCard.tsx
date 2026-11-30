@@ -7,10 +7,8 @@ type Props = {
   onAdd: (line: CartLine) => void
 }
 
-type Selection = Record<number, number[]> // group id -> chosen option ids
+type Selection = Record<number, number[]>
 
-// Required groups (min_select >= 1) start with the first available options
-// picked, so "Tofu tea" is one tap away instead of erroring on "Choose a milk".
 const defaultSelection = (groups: OptionGroup[]): Selection =>
   Object.fromEntries(
     groups.map((g) => [
@@ -31,9 +29,6 @@ export function DrinkCard({ product, onAdd }: Props) {
   const [quantity, setQuantity] = useState(1)
   const dialogRef = useRef<HTMLDialogElement>(null)
 
-  // React state is the source of truth; this keeps the native <dialog> in
-  // sync with it. showModal() (not show()) is what gives us the backdrop,
-  // the focus trap, and Esc-to-close for free.
   useEffect(() => {
     const dialog = dialogRef.current
     if (!dialog) return
@@ -47,14 +42,13 @@ export function DrinkCard({ product, onAdd }: Props) {
       const picked = current.includes(optionId)
       let next: number[]
       if (group.max_select === 1) {
-        // Radio behaviour; optional groups can be un-picked by tapping again.
         next = picked && group.min_select === 0 ? [] : [optionId]
       } else if (picked) {
         next = current.filter((id) => id !== optionId)
       } else if (current.length < group.max_select) {
         next = [...current, optionId]
       } else {
-        next = current // at the cap; ignore
+        next = current
       }
       return { ...prev, [group.id]: next }
     })
@@ -112,10 +106,7 @@ export function DrinkCard({ product, onAdd }: Props) {
         ref={dialogRef}
         className="sheet"
         aria-labelledby={`p${product.id}-title`}
-        // Fires on Esc and on dialog.close(); keeps state in sync either way.
         onClose={() => setOpen(false)}
-        // The dialog element itself only receives the click when you hit the
-        // backdrop, because .sheet__inner covers the whole visible box.
         onClick={(e) => {
           if (e.target === e.currentTarget) setOpen(false)
         }}
@@ -149,8 +140,6 @@ export function DrinkCard({ product, onAdd }: Props) {
                     name={`p${product.id}-g${g.id}`}
                     checked={selection[g.id]?.includes(o.id) ?? false}
                     disabled={!o.available}
-                    // onClick, not onChange: a checked radio never fires
-                    // onChange, so tapping it again couldn't un-pick it.
                     onClick={() => toggle(g, o.id)}
                     readOnly
                   />

@@ -8,19 +8,14 @@ type Props = {
   onNewOrder: () => void
 }
 
-// /order/:id — the order is loaded from the database by its id, so this page
-// survives a refresh, and the phone's back gesture returns to the menu.
 export function OrderPage({ onEdit, onNewOrder }: Props) {
   const { id } = useParams()
-  // undefined = still loading, null = not found
   const [order, setOrder] = useState<Order | null | undefined>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
-    // Coming from the bottom of a long menu, start at the top.
     window.scrollTo(0, 0)
     if (!id) return
-    // If the id changes before the request finishes, ignore the stale answer.
     let current = true
     fetchOrder(id)
       .then((o) => current && setOrder(o))
@@ -45,10 +40,6 @@ export function OrderPage({ onEdit, onNewOrder }: Props) {
     )
   }
 
-  // The page doesn't live-update, so the host may have marked this order paid
-  // since it loaded. Check again before editing: editing a paid order would
-  // leave the customer with a second order to pay for. If it moved on, show
-  // the latest status instead (that hides the "Change this order" button).
   const editIfStillUnpaid = async () => {
     try {
       const latest = await fetchOrder(order.id)

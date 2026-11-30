@@ -5,6 +5,7 @@ import { MAX_QUANTITY, type CartLine } from './lib/cart'
 import { DrinkCard } from './components/DrinkCard'
 import { Cart, type PlacedOrder } from './components/Cart'
 import { OrderPage } from './components/OrderPage'
+import { HostPage } from './components/HostPage'
 import { cancelOrder, toCartLines, type Order } from './lib/order'
 
 function App() {
@@ -12,9 +13,6 @@ function App() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [cart, setCart] = useState<CartLine[]>([])
   const [name, setName] = useState('')
-  // The latest unpaid order from this tab. If the customer comes back to the
-  // menu (via "Change this order" or the back gesture) and orders again, the
-  // new order replaces this one instead of leaving a duplicate behind.
   const [pendingOrder, setPendingOrder] = useState<PlacedOrder | null>(null)
   const navigate = useNavigate()
 
@@ -36,7 +34,6 @@ function App() {
       )
     })
 
-  // Quantity 0 removes the line.
   const changeQuantity = (key: string, quantity: number) =>
     setCart((prev) =>
       quantity <= 0
@@ -44,19 +41,14 @@ function App() {
         : prev.map((l) => (l.key === key ? { ...l, quantity } : l)),
     )
 
-  // The cart is kept (not cleared) so the back gesture returns to it.
   const placed = (order: PlacedOrder) => {
     if (pendingOrder) {
-      // Cancel only after the new order succeeded, so a failed order never
-      // leaves the customer with nothing. If the cancel fails (say the host
-      // already marked the old one paid), the old order is left as it is.
       cancelOrder(pendingOrder.id).catch(() => {})
     }
     setPendingOrder(order)
     navigate(`/order/${order.id}`)
   }
 
-  // Refill the cart from the saved order, so this works after a refresh too.
   const editOrder = (order: Order) => {
     setCart(toCartLines(order))
     setName(order.customer_name)
@@ -111,6 +103,7 @@ function App() {
           path="/order/:id"
           element={<OrderPage onEdit={editOrder} onNewOrder={newOrder} />}
         />
+        <Route path="/host" element={<HostPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </main>
