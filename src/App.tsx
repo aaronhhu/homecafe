@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react'
+import { Navigate, Route, Routes, useNavigate } from 'react-router'
 import { menuQuery, type Product } from './lib/menu'
 import { MAX_QUANTITY, type CartLine } from './lib/cart'
 import { DrinkCard } from './components/DrinkCard'
 import { Cart, type PlacedOrder } from './components/Cart'
-import { Confirmation } from './components/Confirmation'
+import { OrderPage } from './components/OrderPage'
+import { cancelOrder, toCartLines, type Order } from './lib/order'
 
 function App() {
   const [products, setProducts] = useState<Product[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [cart, setCart] = useState<CartLine[]>([])
-  const [order, setOrder] = useState<PlacedOrder | null>(null)
+  const [name, setName] = useState('')
+  // The latest unpaid order from this tab. If the customer comes back to the
+  // menu (via "Change this order" or the back gesture) and orders again, the
+  // new order replaces this one instead of leaving a duplicate behind.
+  const [pendingOrder, setPendingOrder] = useState<PlacedOrder | null>(null)
+  const navigate = useNavigate()
 
   useEffect(() => {
     menuQuery().then(({ data, error }) => {
@@ -37,23 +44,38 @@ function App() {
         : prev.map((l) => (l.key === key ? { ...l, quantity } : l)),
     )
 
-  if (order) {
-    return (
-      <main className="page">
-        <Confirmation
-          order={order}
-          lines={cart}
-          onNewOrder={() => {
-            setOrder(null)
-            setCart([])
-          }}
-        />
-      </main>
-    )
+  // The cart is kept (not cleared) so the back gesture returns to it.
+  const placed = (order: PlacedOrder) => {
+    if (pendingOrder) {
+      // Cancel only after the new order succeeded, so a failed order never
+      // leaves the customer with nothing. If the cancel fails (say the host
+      // already marked the old one paid), the old order is left as it is.
+      cancelOrder(pendingOrder.id).catch(() => {})
+    }
+    setPendingOrder(order)
+    navigate(`/order/${order.id}`)
   }
 
-  return (
-    <main className="page">
+  // Refill the cart from the saved order, so this works after a refresh too.
+  const editOrder = (order: Order) => {
+    setCart(toCartLines(order))
+    setName(order.customer_name)
+    setPendingOrder({
+      id: order.id,
+      order_number: order.order_number,
+      total_cents: order.total_cents,
+    })
+    navigate('/')
+  }
+
+  const newOrder = () => {
+    setCart([])
+    setPendingOrder(null)
+    navigate('/')
+  }
+
+  const menu = (
+    <>
       <header className="masthead">
         <h1>Home Cafe</h1>
         <p>Tap a drink to customize it.</p>
@@ -70,7 +92,27 @@ function App() {
         </ul>
       )}
 
-      <Cart lines={cart} onChangeQuantity={changeQuantity} onPlaced={setOrder} />
+      <Cart
+        lines={cart}
+        name={name}
+        onNameChange={setName}
+        replacing={pendingOrder}
+        onChangeQuantity={changeQuantity}
+        onPlaced={placed}
+      />
+    </>
+  )
+
+  return (
+    <main className="page">
+      <Routes>
+        <Route path="/" element={menu} />
+        <Route
+          path="/order/:id"
+          element={<OrderPage onEdit={editOrder} onNewOrder={newOrder} />}
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </main>
   )
 }
