@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { supabase } from '../lib/supabase'
 import { cartTotal, formatCents, MAX_QUANTITY, type CartLine } from '../lib/cart'
 
@@ -10,12 +11,23 @@ export type PlacedOrder = {
 
 type Props = {
   lines: CartLine[]
+  // Lives in App so it can be refilled when the customer changes an order.
+  name: string
+  onNameChange: (name: string) => void
+  // The unpaid order this cart will replace, if the customer came back to change it.
+  replacing: PlacedOrder | null
   onChangeQuantity: (key: string, quantity: number) => void
   onPlaced: (order: PlacedOrder) => void
 }
 
-export function Cart({ lines, onChangeQuantity, onPlaced }: Props) {
-  const [name, setName] = useState('')
+export function Cart({
+  lines,
+  name,
+  onNameChange,
+  replacing,
+  onChangeQuantity,
+  onPlaced,
+}: Props) {
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -93,12 +105,22 @@ export function Cart({ lines, onChangeQuantity, onPlaced }: Props) {
         <span>Name for the order</span>
         <input
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={(e) => onNameChange(e.target.value)}
           maxLength={40}
           required
           autoComplete="given-name"
         />
       </label>
+
+      {replacing && (
+        <p className="notice">
+          Changing order #{replacing.order_number}. Updating replaces it, so
+          only pay for the new one.{' '}
+          <Link to={`/order/${replacing.id}`} className="link">
+            Keep the original
+          </Link>
+        </p>
+      )}
 
       {error && <p className="error">{error}</p>}
 
@@ -107,7 +129,11 @@ export function Cart({ lines, onChangeQuantity, onPlaced }: Props) {
         className="primary primary--wide"
         disabled={submitting || name.trim() === ''}
       >
-        {submitting ? 'Placing order…' : 'Place order'}
+        {submitting
+          ? 'Placing order…'
+          : replacing
+            ? 'Update order'
+            : 'Place order'}
       </button>
     </form>
   )

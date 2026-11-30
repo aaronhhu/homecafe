@@ -169,8 +169,14 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
+            "cancel_order":
+{ Args: { "p_order_id": string }; Returns: undefined
+                           }
             "create_order":
 { Args: { "p_customer_name": string,"p_items": Json }; Returns: Json
+                           }
+            "get_order":
+{ Args: { "p_order_id": string }; Returns: Json
                            }
           }
           Enums: {

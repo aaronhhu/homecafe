@@ -392,3 +392,25 @@ html:has(.sheet[open]) {
   color: var(--muted);
   font-size: 14px;
 }
+
+.confirmation__actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+/* Shown on the menu while the cart holds an order the customer went back to change. */
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  font-size: 14px;
+}
+
+.notice .link {
+  padding: 0;
+  font-size: inherit;
+}
