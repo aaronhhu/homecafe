@@ -492,3 +492,32 @@ html:has(.sheet[open]) {
   display: grid;
   gap: 4px;
 }
+
+.active-orders {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.active-order {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--card);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.active-order__label {
+  font-weight: 600;
+}
+
+.active-order__view {
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}

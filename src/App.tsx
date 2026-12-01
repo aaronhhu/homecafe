@@ -6,7 +6,9 @@ import { DrinkCard } from './components/DrinkCard'
 import { Cart, type PlacedOrder } from './components/Cart'
 import { OrderPage } from './components/OrderPage'
 import { HostPage } from './components/HostPage'
+import { ActiveOrders } from './components/ActiveOrders'
 import { cancelOrder, toCartLines, type Order } from './lib/order'
+import { forgetOrder, saveOrder } from './lib/savedOrders'
 
 function App() {
   const [products, setProducts] = useState<Product[] | null>(null)
@@ -30,7 +32,9 @@ function App() {
   const placed = (order: PlacedOrder) => {
     if (pendingOrder) {
       cancelOrder(pendingOrder.id).catch(() => {})
+      forgetOrder(pendingOrder.id)
     }
+    saveOrder(order)
     setPendingOrder(order)
     navigate(`/order/${order.id}`)
   }
@@ -58,6 +62,8 @@ function App() {
         <h1>Home Cafe</h1>
         <p>Tap a drink to customize it.</p>
       </header>
+
+      <ActiveOrders excludeId={pendingOrder?.id} />
 
       {loadError && <p className="error">Couldn't load the menu: {loadError}</p>}
       {!products && !loadError && <p className="muted">Loading menu…</p>}

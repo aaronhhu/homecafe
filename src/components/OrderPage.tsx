@@ -1,11 +1,18 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchOrder, type Order } from '../lib/order'
+import { supabase } from '../lib/supabase'
+import { forgetOrder, isFinished, saveOrder } from '../lib/savedOrders'
 import { Confirmation } from './Confirmation'
 
 type Props = {
   onEdit: (order: Order) => void
   onNewOrder: () => void
+}
+
+const remember = (id: string, order: Order | null) => {
+  if (!order || isFinished(order.status)) forgetOrder(id)
+  else saveOrder(order)
 }
 
 export function OrderPage({ onEdit, onNewOrder }: Props) {
@@ -17,15 +24,39 @@ export function OrderPage({ onEdit, onNewOrder }: Props) {
     window.scrollTo(0, 0)
     if (!id) return
     let current = true
-    fetchOrder(id)
-      .then((o) => current && setOrder(o))
-      .catch((e: Error) => current && setLoadError(e.message))
+
+    const refresh = () =>
+      fetchOrder(id)
+        .then((o) => {
+          if (!current) return
+          remember(id, o)
+          setOrder(o)
+          setLoadError(null)
+        })
+        .catch((e: Error) => current && setLoadError(e.message))
+
+    refresh()
+
+    const channel = supabase
+      .channel(`order:${id}`)
+      .on('broadcast', { event: 'status' }, refresh)
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') refresh()
+      })
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', onVisible)
+
     return () => {
       current = false
+      document.removeEventListener('visibilitychange', onVisible)
+      supabase.removeChannel(channel)
     }
   }, [id])
 
-  if (loadError) {
+  if (loadError && !order) {
     return <p className="error">Couldn't load your order: {loadError}</p>
   }
   if (order === undefined) return <p className="muted">Loading your order…</p>
