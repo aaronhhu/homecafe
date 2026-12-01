@@ -3,21 +3,19 @@ import type { Order, OrderStatus } from './order'
 
 export type ActiveStatus = Extract<
   OrderStatus,
-  'awaiting_payment' | 'paid' | 'preparing' | 'ready'
+  'awaiting_payment' | 'paid' | 'preparing'
 >
 
 export const nextStep: Record<ActiveStatus, { to: OrderStatus; label: string }> = {
   awaiting_payment: { to: 'paid', label: 'Mark paid' },
   paid: { to: 'preparing', label: 'Start making' },
-  preparing: { to: 'ready', label: 'Mark ready' },
-  ready: { to: 'picked_up', label: 'Picked up' },
+  preparing: { to: 'done', label: 'Mark done' },
 }
 
 export const statusLabel: Record<ActiveStatus, string> = {
   awaiting_payment: 'Waiting for Venmo',
   paid: 'Paid',
   preparing: 'Making',
-  ready: 'Ready',
 }
 
 const HOST_EMAIL_DOMAIN = 'homecafe.local'
