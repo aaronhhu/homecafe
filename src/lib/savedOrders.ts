@@ -10,7 +10,7 @@ const KEY = 'homecafe.orders'
 const MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 export const isFinished = (status: OrderStatus) =>
-  status === 'picked_up' || status === 'cancelled'
+  status === 'done' || status === 'cancelled'
 
 const read = (): SavedOrder[] => {
   try {

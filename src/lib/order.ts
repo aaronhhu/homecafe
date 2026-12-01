@@ -5,8 +5,7 @@ export type OrderStatus =
   | 'awaiting_payment'
   | 'paid'
   | 'preparing'
-  | 'ready'
-  | 'picked_up'
+  | 'done'
   | 'cancelled'
 
 export type OrderItem = {

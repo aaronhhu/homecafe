@@ -453,10 +453,6 @@ html:has(.sheet[open]) {
   border-left-color: var(--accent);
 }
 
-.host__order--ready {
-  border-left-color: var(--text);
-}
-
 .host__top {
   display: flex;
   align-items: baseline;

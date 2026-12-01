@@ -10,8 +10,7 @@ type Props = {
 const statusText: Record<Exclude<OrderStatus, 'awaiting_payment' | 'cancelled'>, string> = {
   paid: 'Paid. Thanks! Your drink is up next.',
   preparing: 'Your drink is being made.',
-  ready: 'Your drink is ready!',
-  picked_up: 'Picked up. Enjoy!',
+  done: 'Your drink is ready! Grab it and enjoy.',
 }
 
 const venmoUser = import.meta.env.VITE_VENMO_USERNAME

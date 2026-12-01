@@ -11,8 +11,7 @@ const shortStatus: Record<OrderStatus, string> = {
   awaiting_payment: 'Waiting for payment',
   paid: 'Paid',
   preparing: 'Being made',
-  ready: 'Ready to pick up',
-  picked_up: 'Picked up',
+  done: 'Ready to pick up',
   cancelled: 'Cancelled',
 }
 
