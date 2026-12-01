@@ -42,7 +42,7 @@ export const signOut = () => supabase.auth.signOut()
 export const listActiveOrders = async (): Promise<Order[]> => {
   const { data, error } = await supabase.rpc('list_active_orders')
   if (error) throw new Error(error.message)
-  return data as Order[]
+  return (data as Order[]).sort((a, b) => b.order_number - a.order_number)
 }
 
 export const setOrderStatus = async (
